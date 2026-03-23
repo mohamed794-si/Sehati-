@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-tag">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sehaty 💙</title>
+
+<style>
+:root {
+    --primary:#3498db;
+    --secondary:#9b59b6;
+    --success:#2ecc71;
+    --danger:#e74c3c;
+}
+
+body{
+    margin:0;
+    background:#90a4ae;
+    font-family:Arial;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.phone{
+    width:360px;
+    height:700px;
+    background:white;
+    border-radius:30px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+}
+
+.badge{
+    background:gold;
+    padding:5px 10px;
+    border-radius:20px;
+    display:none;
+}
+
+.screen{display:none;padding:15px}
+.active{display:block}
+
+.btn{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    margin:5px 0;
+    color:white;
+    font-weight:bold;
+}
+
+.blue{background:var(--primary)}
+.purple{background:var(--secondary)}
+
+.card{
+    background:#fff;
+    padding:15px;
+    border-radius:15px;
+    margin:5px;
+    text-align:center;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+    cursor:pointer;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.modal{
+    display:none;
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-box{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    width:80%;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="phone">
+
+<div class="top">
+<button onclick="toggleLang()">FR / عربي</button>
+<div id="points" class="badge">100 ⭐</div>
+</div>
+
+<!-- welcome -->
+<div id="welcome" class="screen active">
+<h2>Sehaty 💙</h2>
+<p id="slogan">سلامتك مسؤوليتنا</p>
+
+<button class="btn blue" onclick="login('Patient')">مريض</button>
+<button class="btn purple" onclick="login('Médecin')">طبيب</button>
+<button class="btn blue" onclick="login('Pharmacien')">صيدلي</button>
+</div>
+
+<!-- login -->
+<div id="login" class="screen">
+<input placeholder="ID">
+<input placeholder="Password">
+<button class="btn blue" onclick="enter()">دخول</button>
+</div>
+
+<!-- dashboard -->
+<div id="dash" class="screen">
+<h3 id="title">لوحة التحكم</h3>
+<div id="grid" class="grid"></div>
+</div>
+
+<!-- modal -->
+<div id="modal" class="modal">
+<div class="modal-box">
+<h3>اختر طبيب</h3>
+
+<div onclick="choose('Dr Ahmed')" class="card">Dr Ahmed</div>
+<div onclick="choose('Dr Sarah')" class="card">Dr Sarah</div>
+
+<input type="datetime-local" id="date">
+
+<button class="btn purple" onclick="book()">حجز</button>
+<button class="btn blue" onclick="closeM()">غلق</button>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let role="";
+let points=100;
+let doctor="";
+let lang="ar";
+
+function toggleLang(){
+    lang = lang==="ar"?"fr":"ar";
+    document.getElementById("html-tag").dir = lang==="ar"?"rtl":"ltr";
+}
+
+function login(r){
+    role=r;
+    show("login");
+}
+
+function enter(){
+    if(role==="Patient") document.getElementById("points").style.display="block";
+    show("dash");
+    render();
+}
+
+function render(){
+    let g=document.getElementById("grid");
+    g.innerHTML="";
+
+    let services={
+        Patient:[
+            ["ملفي","👤"],
+            ["حجز","📅"],
+            ["أدويتي","💊"]
+        ],
+        Médecin:[
+            ["المواعيد","⏰"],
+            ["مرضى","📂"]
+        ],
+        Pharmacien:[
+            ["مخزون","📦"],
+            ["فواتير","🧾"]
+        ]
+    };
+
+    services[role].forEach(s=>{
+        g.innerHTML+=`<div class="card" onclick="action('${s[0]}')">${s[1]}<br>${s[0]}</div>`;
+    });
+}
+
+function action(name){
+    if(name==="حجز"){
+        if(points<20){alert("نقاط قليلة");return;}
+        document.getElementById("modal").style.display="flex";
+    }else{
+        alert(name);
+    }
+}
+
+function choose(d){
+    doctor=d;
+    alert("اخترت "+d);
+}
+
+function book(){
+    let d=document.getElementById("date").value;
+    if(!doctor||!d){alert("اختر كل شيء");return;}
+
+    points-=20;
+    document.getElementById("points").innerText=points+" ⭐";
+
+    alert("تم الحجز مع "+doctor+" "+d);
+    closeM();
+}
+
+function closeM(){
+    document.getElementById("modal").style.display="none";
+}
+
+function show(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
